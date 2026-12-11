@@ -239,20 +239,24 @@ x86_msr_op_one(void *arg)
  * MSR_OP_LOCAL				execute on current CPU.
  * MSR_OP_SCHED_ALL			execute on all CPUs, by migrating
  *					the current thread to them in sequence.
- * MSR_OP_SCHED_ALL | MSR_OP_SAFE	execute on all CPUs by migrating, using
- *					safe MSR access.
  * MSR_OP_SCHED_ONE			execute on specified CPU, migrate
  *					curthread to it.
- * MSR_OP_SCHED_ONE | MSR_OP_SAFE	safely execute on specified CPU,
- *					migrate curthread to it.
  * MSR_OP_RENDEZVOUS_ALL		execute on all CPUs in interrupt
  *					context.
  * MSR_OP_RENDEZVOUS_ONE		execute on specified CPU in interrupt
  *					context.
+ *
+ * MSR_OP_RENDEZVOUS_* should be used preferably for remote accesses, as they
+ * are not subject to be indefinitely delayed by high priority threads on target
+ * processors.
+ *
  * If a _ONE target is specified, 'or' the op value with MSR_OP_CPUID(cpuid)
- * to name the target CPU.  _SAFE variants might return EFAULT if access to
- * MSR faulted with #GP.  Non-_SAFE variants most likely panic or reboot
- * the machine if the MSR is not present or access is not tolerated by hw.
+ * to name the target CPU.
+ *
+ * MSR_OP_SAFE can be ORed into the target, in which case EFAULT is returned if
+ * the MSR access faulted with #GP.  If that flag is missing, a not-present MSR
+ * or an access not tolerated by hardware will most likely panic or reboot
+ * the machine.
  *
  * The following operations can be specified:
  * MSR_OP_ANDNOT	*res = v = *msr; *msr = v & ~arg1
