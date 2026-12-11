@@ -449,7 +449,7 @@ start_TSC(void)
  * it.  It could be fixed by use of RDTSCP, except the instruction is
  * not available everywhere.
  *
- * Use CPUID for draining in the boot-time SMP constistency test.  The
+ * Use CPUID for draining in the boot-time SMP consistency test.  The
  * timecounters use MFENCE for AMD CPUs, and LFENCE for others (Intel
  * and VIA) when SSE2 is present, and nothing on older machines which
  * also do not issue RDTSC prematurely.  There, testing for SSE2 and
